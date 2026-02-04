@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>認証中...</title>
+</head>
+<body>
+    <div style="text-align: center; margin-top: 50px; font-family: sans-serif;">
+        <h2>認証を完了しています...</h2>
+        <p>自動的にアプリに戻らない場合は、ブラウザを閉じてください。</p>
+    </div>
+
+    <script>
+        window.onload = function() {
+            // 1. Notionから送られてきたURLパラメータを取得
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            const state = urlParams.get('state');
+            const error = urlParams.get('error');
+
+            if (error) {
+                document.body.innerText = "エラーが発生しました: " + error;
+                return;
+            }
+
+            if (code) {
+                // 2. Flutterアプリのカスタムスキームに転送
+                // stateがある場合はそれも付与する（セキュリティ強化のため）
+                let redirectUrl = "my-notion-app://callback?code=" + code;
+                if (state) {
+                    redirectUrl += "&state=" + state;
+                }
+                
+                // アプリへリダイレクト
+                window.location.href = redirectUrl;
+            } else {
+                document.body.innerText = "認証コードが見つかりませんでした。";
+            }
+        };
+    </script>
+</body>
+</html>
